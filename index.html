@@ -1,0 +1,192 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Đại Ca Hack Não</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#111326;color:white;font-family:Arial}
+header{text-align:center;padding:25px;background:linear-gradient(130deg,#55218a,#17152d)}
+h1{margin:0;color:#ffe18c}
+main{max-width:600px;margin:auto;padding:15px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:#282640;padding:13px;text-align:center;border-radius:10px;color:#ccc}
+.stat b{display:block;font-size:24px;color:#e9b7ff;margin-top:7px}
+.card{background:#25243c;padding:20px;border-radius:15px;margin-top:15px}
+#question{font-size:21px;line-height:1.5;min-height:95px;margin:22px 0}
+#answers{display:grid;gap:10px}
+.answer{background:#403956;color:white;border:1px solid #69547d;padding:15px;border-radius:9px;text-align:left;font-size:16px}
+.answer.correct{background:#087b53}
+.answer.wrong{background:#a42c4b}
+.answer:disabled{opacity:.8}
+button{cursor:pointer}
+.action{width:100%;padding:15px;background:#c28af4;color:#21112e;font-weight:bold;border:0;border-radius:9px;margin-top:13px;font-size:16px}
+#feedback{display:none;background:#35304b;padding:15px;border-radius:10px;margin-top:15px;line-height:1.6}
+#bar{height:7px;background:#c084fc;width:100%;border-radius:10px}
+.level{color:#d4a6ff;font-weight:bold}
+.small{text-align:center;color:#aaa;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h1>🧠 ĐẠI CA HACK NÃO</h1>
+<p>50 CÂU ĐỐ MẸO - THỬ THÁCH TRÍ TUỆ</p>
+</header>
+<main>
+<div class="stats">
+<div class="stat">⭐ ĐIỂM<b id="score">0</b></div>
+<div class="stat">❤️ MẠNG<b id="lives">3</b></div>
+<div class="stat">🔥 COMBO<b id="combo">0</b></div>
+</div>
+<div class="card">
+<div class="level" id="level">CẤP 1</div>
+<div id="bar"></div>
+<p class="small">⏱ Còn <b id="time">30</b> giây</p>
+<div id="question"></div>
+<div id="answers"></div>
+<div id="feedback"></div>
+<button class="action" id="next" onclick="next()" disabled>CÂU TIẾP THEO ➜</button>
+</div>
+<button class="action" onclick="restart()">🔄 CHƠI LẠI TỪ ĐẦU</button>
+<p class="small">Không lặp câu trong cùng một lượt chơi.</p>
+</main>
+<script>
+const Q=[
+["Bạn vượt qua người đứng thứ hai trong cuộc đua. Bạn đứng thứ mấy?","Thứ hai","Bạn chiếm vị trí của người thứ hai.","Thứ nhất","Thứ ba","Thứ tư"],
+["Tháng nào có 28 ngày?","Tất cả các tháng","Mọi tháng đều có ít nhất 28 ngày.","Tháng 2","Tháng 4","Tháng 6"],
+["Máy bay rơi ở biên giới hai nước. Chôn người sống sót ở đâu?","Không chôn người sống sót","Họ vẫn còn sống.","Nước A","Nước B","Sân bay"],
+["Có 10 con cá trong bể, 2 con chết. Còn bao nhiêu con trong bể?","10 con","Cá chết vẫn nằm trong bể.","8 con","2 con","12 con"],
+["Bạn lấy 2 quả táo trong 3 quả. Bạn có mấy quả?","2 quả","Bạn lấy hai quả thì bạn có hai quả.","1 quả","3 quả","5 quả"],
+["Cái gì càng đào càng lớn?","Cái hố","Đào càng nhiều thì hố càng lớn.","Ngọn núi","Cái cây","Chiếc hộp"],
+["Cái gì có răng nhưng không ăn được?","Cái lược","Răng lược dùng để chải tóc.","Cá mập","Con chó","Con người"],
+["Cái gì càng lau càng ướt?","Cái khăn","Khăn hút nước khi lau.","Cái bàn","Cái gương","Cái quạt"],
+["Người đi dưới mưa không ô, không mũ nhưng tóc không ướt. Vì sao?","Người đó hói","Không có tóc để bị ướt.","Người chạy nhanh","Mưa không rơi","Người mặc áo mưa"],
+["Ba viên thuốc, cứ 30 phút uống một viên. Bao lâu uống hết?","60 phút","Uống viên đầu ngay, viên hai sau 30 phút, viên ba sau 60 phút.","30 phút","90 phút","120 phút"],
+["Có 5 cây nến đang cháy, gió thổi tắt 2 cây. Sáng hôm sau còn mấy cây?","2 cây","Ba cây còn lại cháy hết, hai cây tắt vẫn còn.","5 cây","3 cây","0 cây"],
+["Phòng tối có nến, đèn dầu và bếp. Bạn có một que diêm. Thắp gì trước?","Que diêm","Phải đốt que diêm trước.","Nến","Đèn dầu","Bếp"],
+["Cái gì có thành phố nhưng không có nhà, có sông nhưng không có nước?","Bản đồ","Bản đồ thể hiện thành phố và sông.","Cuốn truyện","Điện thoại","Bức tranh"],
+["1 kg sắt và 1 kg bông, cái nào nặng hơn?","Nặng bằng nhau","Cả hai đều nặng 1 kg.","Sắt","Bông","Tùy thời tiết"],
+["Cái gì luôn ở phía trước nhưng không nhìn thấy?","Tương lai","Tương lai chưa xảy ra.","Quá khứ","Cái bóng","Cái gương"],
+["Cái gì có mắt nhưng không nhìn thấy?","Cây kim","Mắt kim là lỗ để xỏ chỉ.","Con cú","Con người","Con mèo"],
+["Gà trống đẻ trứng trên mái nhà. Trứng lăn về bên nào?","Không có trứng","Gà trống không đẻ trứng.","Bên trái","Bên phải","Phía trước"],
+["Hai người cha và hai người con đi câu cá, bắt được 3 con. Mỗi người một con. Vì sao?","Có 3 người","Ông, cha và con.","4 người","2 người","5 người"],
+["Cái gì càng nói càng mất?","Sự im lặng","Khi nói thì không còn im lặng.","Tiếng vang","Âm nhạc","Tiếng cười"],
+["Cái gì có cổ nhưng không có đầu?","Cái chai","Chai có cổ chai.","Con ngựa","Con người","Cái bàn"],
+["Bốn người con trai đều có chung một chị gái. Có tất cả bao nhiêu người con?","5 người","Bốn người con trai có chung một chị gái.","8 người","4 người","9 người"],
+["Cái gì lấp đầy căn phòng mà không chiếm chỗ?","Ánh sáng","Ánh sáng lan tỏa trong phòng.","Chiếc bàn","Chiếc xe","Chiếc tủ"],
+["Một người đi vào rừng sâu được bao xa?","Đến giữa rừng","Sau đó người ấy bắt đầu đi ra.","Một cây số","Mười cây số","Vô hạn"],
+["Cái gì có đầu và đuôi nhưng không có thân?","Đồng xu","Đồng xu có mặt đầu và mặt đuôi.","Con rắn","Con cá","Con chim"],
+["Một con vịt đứng trước hai con vịt, một con đứng sau hai con vịt, một con ở giữa. Có mấy con?","3 con","Ba con xếp thành một hàng.","4 con","5 con","6 con"],
+["Bạn có thể giữ thứ gì mà không cần dùng tay?","Lời hứa","Giữ lời hứa bằng hành động.","Chiếc hộp","Quả bóng","Chiếc cốc"],
+["Cái gì có nhiều phím nhưng không mở được cửa?","Đàn piano","Đàn piano có phím đàn.","Chùm chìa khóa","Điện thoại","Máy tính"],
+["Cái gì có chân nhưng không biết đi?","Cái bàn","Bàn có chân nhưng không tự đi.","Con ngựa","Con gà","Con người"],
+["Cái gì có tai nhưng không nghe được?","Cái ấm","Ấm có tai cầm.","Con chó","Con mèo","Con voi"],
+["Người đi bộ ngược chiều trên đường một chiều nhưng cảnh sát không phạt. Vì sao?","Người đó đang đi bộ","Không có xe nào đi ngược chiều.","Cảnh sát ngủ","Đường vắng","Xe hỏng"],
+["Nhà có tất cả các bức tường quay về hướng Nam. Gấu đi ngang có màu gì?","Trắng","Đó là tình huống ở Bắc Cực.","Đen","Nâu","Xám"],
+["Cái gì càng chia sẻ càng tăng?","Kiến thức","Chia sẻ giúp nhiều người cùng biết.","Tiền","Cái bánh","Chiếc bàn"],
+["Cái gì có mặt nhưng không có mắt?","Mặt đồng hồ","Đồng hồ có mặt số.","Con người","Con mèo","Con cá"],
+["Cái gì càng kéo càng ngắn?","Điếu thuốc","Điếu thuốc ngắn dần khi hút.","Sợi dây","Chiếc thước","Cây cầu"],
+["Có thể thức 8 ngày liên tiếp mà vẫn ngủ đủ không?","Có, vì ngủ ban đêm","Thức ban ngày không có nghĩa là không ngủ ban đêm.","Không thể","Chỉ uống cà phê","Chỉ trong bệnh viện"],
+["Cái gì có càng nhiều lỗ thì càng nhẹ?","Vật bị đục lỗ","Lấy bớt vật liệu thường làm vật nhẹ hơn.","Đá","Nước","Sắt"],
+["Cái gì vỡ mà không cần chạm vào?","Lời hứa","Có thể thất hứa mà không chạm vào vật gì.","Chiếc ly","Cái đĩa","Chiếc bàn"],
+["Cái gì chạy nhưng không có chân?","Dòng nước","Nước có thể chảy.","Con mèo","Chiếc ghế","Cái bàn"],
+["Có 3 quả trứng, đập 2 quả rồi chiên cả 2. Còn mấy quả nguyên?","1 quả","Hai quả đã đập, còn một quả.","0 quả","2 quả","3 quả"],
+["Một người sinh năm 2000 và mất năm 1995. Có thể không?","Có, nếu đó là số phòng","Hai con số không nhất thiết là năm.","Không bao giờ","Chỉ trong phim","Chỉ khi du hành thời gian"],
+["Bạn đang chạy cuộc đua và vượt người cuối cùng. Bạn đứng thứ mấy?","Không thể vượt người cuối cùng theo cách đó","Nếu bạn ở sau người cuối cùng thì bạn mới là người cuối cùng.","Thứ nhất","Thứ hai","Cuối cùng"],
+["Cái gì có thể đi vòng quanh thế giới mà vẫn ở một góc?","Con tem","Tem nằm ở góc phong bì.","Máy bay","Con tàu","Chiếc xe"],
+["Một người cạo râu nhiều lần mỗi ngày nhưng vẫn có râu. Vì sao?","Người đó là thợ cạo","Anh ta cạo râu cho người khác.","Râu mọc nhanh","Dùng dao cùn","Đang nằm mơ"],
+["Một chiếc đồng hồ điểm 6 tiếng trong 5 giây. Điểm 12 tiếng mất bao lâu?","11 giây","Có 5 khoảng giữa 6 tiếng; 12 tiếng có 11 khoảng. Mỗi khoảng 1 giây.","10 giây","12 giây","15 giây"],
+["Một người có 4 con trai, mỗi người có một chị gái. Có bao nhiêu con?","5 người","Bốn con trai cùng có một chị gái.","8 người","4 người","9 người"],
+["Cái gì có thể bay mà không có cánh?","Thời gian","Ta thường nói thời gian bay nhanh.","Con cá","Chiếc bàn","Hòn đá"],
+["Bạn ném quả bóng đi rồi nó quay lại mà không ai chạm vào. Vì sao?","Ném thẳng lên trời","Bóng rơi xuống do trọng lực.","Có người ném lại","Bóng biết bay","Có nam châm"],
+["Cái gì có thể nghe thấy nhưng không nhìn thấy?","Tiếng vang","Âm thanh có thể nghe mà không nhìn thấy.","Cái bàn","Chiếc ghế","Cây bút"],
+["Một người có 6 quả trứng, đập 2, chiên 2, ăn 2. Còn mấy quả?","4 quả","Hai quả bị đập cũng là hai quả được chiên và ăn.","2 quả","0 quả","6 quả"],
+["Cái gì thuộc về bạn nhưng người khác dùng nhiều hơn bạn?","Tên của bạn","Người khác thường gọi tên bạn.","Quần áo","Điện thoại","Giày dép"],
+["Có một căn phòng không có cửa sổ, không có cửa ra vào. Bên trong có người. Đó là gì?","Quả trứng","Có thể nói về con gà đang ở trong trứng.","Nhà kho","Cái hộp","Nhà tù"]
+];
+
+let order=[],pos=0,score=0,lives=3,combo=0,seconds=30,timer,locked=false;
+const $=id=>document.getElementById(id);
+function shuffle(a){
+ a=[...a];
+ for(let i=a.length-1;i>0;i--){
+ let j=Math.floor(Math.random()*(i+1));
+ [a[i],a[j]]=[a[j],a[i]];
+ }
+ return a;
+}
+function start(){
+ clearInterval(timer);order=shuffle(Q);pos=0;score=0;lives=3;combo=0;
+ update();load();
+}
+function update(){
+ $("score").textContent=score;
+ $("lives").textContent="❤️".repeat(lives);
+ $("combo").textContent=combo;
+}
+function load(){
+ if(pos>=order.length||lives<=0){finish();return}
+ locked=false;
+ let q=order[pos];
+ $("level").textContent="CẤP "+(Math.floor(pos/5)+1)+" | CÂU "+(pos+1)+"/"+Q.length;
+ $("question").textContent=q[0];
+ $("feedback").style.display="none";
+ $("next").disabled=true;
+ let box=$("answers");box.innerHTML="";
+ shuffle([q[1],q[3],q[4],q[5]]).forEach(v=>{
+ let b=document.createElement("button");
+ b.className="answer";b.textContent=v;
+ b.onclick=()=>choose(v,b,q);box.appendChild(b);
+ });
+ seconds=30;tick();clearInterval(timer);
+ timer=setInterval(()=>{
+ if(locked)return;
+ seconds--;tick();
+ if(seconds<=0)wrong(q);
+ },1000);
+}
+function tick(){
+ $("time").textContent=seconds;
+ $("bar").style.width=(seconds/30*100)+"%";
+}
+function choose(v,b,q){
+ if(locked)return;
+ if(v===q[1]){
+ locked=true;clearInterval(timer);combo++;
+ score+=10+seconds+Math.min(combo*2,20);
+ b.classList.add("correct");
+ feedback("🎉 CHÍNH XÁC!<br>💡 "+q[2],"#70ffc1");
+ }else wrong(q,b);
+ update();
+}
+function wrong(q,b){
+ if(locked)return;
+ locked=true;clearInterval(timer);lives--;combo=0;
+ if(b)b.classList.add("wrong");
+ [...$("answers").children].forEach(x=>{
+ x.disabled=true;if(x.textContent===q[1])x.classList.add("correct");
+ });
+ feedback("😵 SAI RỒI!<br>Đáp án: <b>"+q[1]+"</b><br>💡 "+q[2],"#ffb5c7");
+ update();
+}
+function feedback(t,c){
+ [...$("answers").children].forEach(x=>x.disabled=true);
+ $("feedback").innerHTML=t;$("feedback").style.color=c;
+ $("feedback").style.display="block";$("next").disabled=false;
+}
+function next(){pos++;load()}
+function finish(){
+ clearInterval(timer);locked=true;
+ $("level").textContent="🏆 KẾT THÚC";
+ $("question").textContent=lives<=0?"HẾT MẠNG!":"BẠN ĐÃ HOÀN THÀNH!";
+ $("answers").innerHTML="";
+ feedback("⭐ Tổng điểm: "+score+"<br>📚 Số câu đã chơi: "+pos,"#ffe08a");
+ $("next").disabled=true;
+}
+function restart(){start()}
+start();
+</script>
+</body>
+</html>
